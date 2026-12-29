@@ -326,7 +326,7 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--red)}input[ty
 .js #end .ph img{transform:scale(1.22);transition:transform 4.5s var(--out)}.js #end .ph.seen img{transform:none}.js #end .ph[data-in]{opacity:1;transform:none}
 #end .txt{grid-area:1/1;align-self:end;position:relative;padding:220px 20px 84px;text-align:center;background:linear-gradient(#0c140900,#0c1409e6 65%)}
 #end h2{color:#fff}#end p{margin-top:12px;font:500 20px/1.5 var(--serif)}
-#end small{display:block;margin-top:24px;font-size:13px;color:#d5dccf;text-wrap:balance}#end a{color:inherit}
+#end a{color:inherit}
 #music{position:fixed;right:14px;bottom:14px;z-index:5;width:58px;height:58px;border-radius:50%;border:0;padding:0;background:none;color:#fff;box-shadow:0 0 0 2px #fff,0 4px 14px #14020466;cursor:pointer}
 #music .disc{display:grid;place-items:center;font-size:15px;line-height:1;background:conic-gradient(from 20deg,#fff0 0 8%,#ffffff30 13%,#fff0 19% 50%,#ffffff30 60%,#fff0 68%),radial-gradient(var(--red) 0 38%,#000 40% 42%,#0000 43%),repeating-radial-gradient(#0d0a0b 0 1.500px,#2c2627 2px 3px);animation:turn 5s linear infinite}
 #music.off .disc{animation-play-state:paused}@keyframes turn{to{transform:rotate(1turn)}}
@@ -497,7 +497,6 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--red)}input[ty
     <p data-in style="--i:5">Sự hiện diện của Quý vị là niềm vinh hạnh cho gia đình chúng tôi.</p>
     <p class="acts"><button class="btn" id="tim">Thả tim chúc mừng</button><button class="btn" type="button" id="viet">Viết lời chúc</button></p>
     <ul class="an" id="dsloi" aria-label="Lời chúc của mọi người"></ul>
-    <small id="tennhac">Nhạc: <a href="https://incompetech.com/" target="_blank" rel="noopener" style="color:inherit">“There is Romance”</a>, Kevin MacLeod (incompetech.com), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>, đã chỉnh âm lượng</small>
   </div>
 </section>
 </main>
@@ -513,8 +512,7 @@ const CAUHINH = {
   gioTiec: '16:00', // giờ bữa cơm ngày 16.01, ví dụ '17:00'. Để trống thì thiệp chỉ ghi ngày.
   tiecNhaGai: null, // bữa cơm ghi trên bản nhà gái, ví dụ { ngay: 15, gio: '16:00' } (ngày trong tháng 1.2027). Để null thì ghi như bản nhà trai.
   linkNhanLoi: 'https://script.google.com/macros/s/AKfycbz6RPuJu3QEcScSFJbI4I1nXOWUljvYxWIozILXOIBJyecw-_XmWhmzF9M05ELgTeaC/exec',  // link Google Apps Script nhận xác nhận và lời chúc (xem HUONG-DAN.md)
-  nhac: 'nhac.mp3', // tên file nhạc đặt cạnh index.html, ví dụ 'nhac.mp3'
-  nhacRieng: 'nhac-rieng.mp3', // chỉ phát khi mở thiệp trên máy này (localhost). File này không đưa lên GitHub.
+  nhac: 'nhac-rieng.mp3', // nhạc nền: Váy Cưới, cắt từ giây 52
   tuCuon: true, // thiệp tự cuộn chậm sau khi mở, khách chạm vào là dừng. Để false thì khách tự cuộn.
   baiHat: 'hSxQln8dIQQ', // mã video YouTube cho phần "Bài hát cho ngày vui". Để trống '' thì ẩn cả phần này.
   batDauTu: 52, // bài hát phát từ giây thứ mấy
@@ -546,9 +544,7 @@ if (nhaGai) {
 }
 
 // Nhạc
-const oMay = ['localhost', '127.0.0.1'].includes(location.hostname) && CAUHINH.nhacRieng;
-if (oMay) $('#tennhac').remove(); // dòng ghi tên chỉ dành cho “There is Romance”, bài này bắt buộc ghi tên tác giả
-const song = CAUHINH.nhac ? Object.assign(new Audio(), { preload: 'none', src: oMay || CAUHINH.nhac }) : null, note = $('#music');
+const song = CAUHINH.nhac ? Object.assign(new Audio(), { preload: 'none', src: CAUHINH.nhac }) : null, note = $('#music');
 const sync = () => note.classList.toggle('off', song.paused);
 if (song) { song.loop = true; song.onplay = song.onpause = sync; note.onclick = () => song.paused ? song.play().catch(() => {}) : song.pause(); }
 
