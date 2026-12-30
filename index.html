@@ -135,7 +135,7 @@ section{padding:clamp(80px,10vw,140px) max(5vw,20px);position:relative}
 
 /* ---- Hai nhà ---- */
 #invite{--c:#fff;background:var(--paper);overflow-x:clip;padding-bottom:clamp(110px,14vw,190px)}
-#invite .lead{max-width:34em;margin:22px auto 0;text-align:center}
+#invite .lead{max-width:34em;margin:22px auto 0;text-align:center;text-wrap:balance}
 .lead .name{display:block;width:fit-content;max-width:100%;margin:0 auto 14px;padding:0 .4em .1em;font:400 clamp(38px,10vw,58px)/1.25 var(--script);color:var(--red);border-bottom:1px solid var(--line);overflow-wrap:break-word}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,6vw,90px);margin:56px auto 0;max-width:900px;align-items:start}
 .duo>div{text-align:center}
@@ -217,11 +217,11 @@ section{padding:clamp(80px,10vw,140px) max(5vw,20px);position:relative}
 .js .grid>*{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .7s var(--out);transition-delay:calc(var(--n)*22ms)}.js .grid.seen>*{opacity:1;transform:none}
 .js .grid[data-in]{opacity:1;transform:none}
 .grid .h{aspect-ratio:auto;padding-bottom:10px;font:500 14px/1.2 "Be Vietnam Pro",sans-serif;color:var(--soft)}
-.grid .on{color:var(--red);font-weight:600;z-index:0}.grid svg{position:absolute;inset:7%;z-index:-1;overflow:visible;fill:none;stroke:var(--red);stroke-linejoin:round;stroke-linecap:round}
+.grid .on{color:var(--red);font-weight:600;z-index:0}.grid svg{--s:86%;position:absolute;left:calc((100% - var(--s))/2);top:calc((100% - var(--s))/2);width:var(--s);height:var(--s);max-width:none;z-index:-1;overflow:visible;fill:none;stroke:var(--red);stroke-linejoin:round;stroke-linecap:round}
 .grid .v{fill:#fff;stroke-width:1.300;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s calc(1s + var(--n)*22ms) var(--io)}.grid .v2{stroke-width:.500;opacity:.55;transform:rotate(-7deg) scale(1.09);transform-origin:12px 12px}
 .grid.seen .v,html:not(.js) .grid .v{stroke-dashoffset:0}
 .grid .cuoi{color:#fff}.grid .cuoi .v{fill:var(--red)}
-.grid .bigday{color:#fff;font-size:1.300em;z-index:1}.grid .bigday svg{inset:-11%;filter:drop-shadow(0 7px 9px #7d0a1e59)}
+.grid .bigday{color:#fff;font-size:1.300em;z-index:1}.grid .bigday svg{--s:122%;filter:drop-shadow(0 7px 9px #7d0a1e59)}
 .grid .dac{fill:url(#timdo);stroke:none}.grid .chi{stroke:#ffe3e6;stroke-width:.450;stroke-dasharray:.9 1.100;transform:scale(.8);transform-origin:12px 11.600px}
 .grid .lan{stroke-width:.500;opacity:0;transform-origin:12px 12px}.grid.seen .lan{animation:lan 2.4s 3s ease-out infinite}
 @keyframes lan{0%{opacity:.7;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.42)}}
@@ -369,7 +369,7 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--red)}input[ty
 
 <section id="invite" class="lace"><img class="leaf" src="img/bong.webp" alt=""><div class="wrap">
   <h2><span class="ink" data-in style="display:block">Trân trọng kính mời</span></h2>
-  <p class="lead" data-in style="--i:4"><span class="name" id="guest2">Quý khách</span>tới dự lễ thành hôn của <span id="cap">Vũ Khánh và Thu Phương</span>, chung vui cùng hai gia đình chúng tôi.</p>
+  <p class="lead" data-in style="--i:4"><span class="name" id="guest2">Quý khách</span>tới dự lễ thành hôn của <span id="cap">Vũ&nbsp;Khánh&nbsp;và&nbsp;Thu&nbsp;Phương</span>, chung&nbsp;vui cùng hai gia đình chúng tôi.</p>
   <div class="duo">
     <div id="ntrai">
       <div class="frame"><div class="pic arch" data-in><i><img src="img/chure.webp" alt="Chú rể Vũ Khánh"></i></div></div>
@@ -535,7 +535,7 @@ const DOI = nhaGai ? 'Thu Phương & Vũ Khánh' : 'Vũ Khánh & Thu Phương';
 if (nhaGai) {
   document.title = 'Thiệp cưới ' + DOI;
   const [a, b] = $$('#hero h1 .ink'); a.textContent = 'Thu Phương'; b.textContent = 'Vũ Khánh';
-  $('#cap').textContent = 'Thu Phương và Vũ Khánh'; $('#haiten').textContent = 'Phương & Khánh';
+  $('#cap').textContent = 'Thu\u00a0Phương\u00a0và\u00a0Vũ\u00a0Khánh'; $('#haiten').textContent = 'Phương & Khánh';
   $('.duo').append($('#ntrai')); // nhà gái lên trước
   const co = $('#ben0'); co.defaultChecked = co.checked = true; $('#ben1').defaultChecked = false;
   co.closest('fieldset').insertBefore(co.closest('label'), $('#ben1').closest('label'));
