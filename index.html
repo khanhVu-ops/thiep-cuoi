@@ -242,16 +242,18 @@ section{padding:clamp(80px,10vw,140px) max(5vw,20px);position:relative}
 @media(min-width:860px){#cal .wrap{grid-template-columns:1fr 1fr;gap:8vw}}
 
 /* ---- Album ---- */
-#album{--c:var(--night);background:var(--night);padding-inline:0;overflow-x:clip}
+#album{--c:var(--night);background:var(--night);padding-inline:0;overflow-x:hidden;overflow-x:clip}
 #album h2{color:#fff;margin-bottom:34px}
 .row{overflow-x:auto;scrollbar-width:none;width:calc(100% + 40px);margin:0 -20px 30px;rotate:-1.600deg}
 .row.s{rotate:1.200deg}
-/* dải phim: hàng lỗ chạy theo ảnh */
-.film{display:flex;gap:8px;width:max-content;min-width:100%;justify-content:center;padding:26px 24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='10'%3E%3Crect x='5' width='12' height='10' rx='2.500' fill='%23f3eeec'/%3E%3C/svg%3E") 0 8px/22px 10px repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='10'%3E%3Crect x='5' width='12' height='10' rx='2.500' fill='%23f3eeec'/%3E%3C/svg%3E") 0 calc(100% - 8px)/22px 10px repeat-x,#000}
+/* dải phim: hàng lỗ chạy theo ảnh. Mỗi .set là một vòng phim, số lỗ tự làm tròn để nối vòng không lộ */
+.film{display:flex;width:max-content;min-width:100%}
+.set{display:flex;flex:1 0 auto;gap:8px;justify-content:center;padding:26px 4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='10'%3E%3Crect x='5' width='12' height='10' rx='2.500' fill='%23f3eeec'/%3E%3C/svg%3E") 0 8px/22px 10px round no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='10'%3E%3Crect x='5' width='12' height='10' rx='2.500' fill='%23f3eeec'/%3E%3C/svg%3E") 0 calc(100% - 8px)/22px 10px round no-repeat,#000}
+.row.chay{overflow:visible;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.chay .film{will-change:transform;backface-visibility:hidden}.chay:active{cursor:grabbing}
 .row::-webkit-scrollbar{display:none}
 .row .shot{flex:none;width:clamp(140px,41vw,290px);aspect-ratio:2/3;border:0;padding:0;background:#2a0a0f;overflow:hidden}
 .row.s .shot{width:clamp(132px,38vw,290px)}
-.row img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--out)}
+.row img{width:100%;height:100%;object-fit:cover}
 /* ---- Bài hát ---- */
 #song{--c:var(--red);background:var(--red);color:#fff;text-align:center;overflow-x:clip}
 #song h2{color:#fff}
@@ -727,13 +729,61 @@ $('#days').innerHTML = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(d => `<spa
   Array.from({ length: 31 }, (_, i) => i + 1).map(d => [14, ngayTiec, 17].includes(d) ? `<span class="on ${d === NGAY ? 'bigday' : ''}">${heart(d)}${d}</span>` : `<span>${d}</span>`).join('');
 [...$('#days').children].forEach((c, i) => c.style.setProperty('--n', i));
 
-// Album: ba dải phim trôi ngược chiều, mỗi dải 5 ảnh để ảnh nào cũng kịp hiện, khách vuốt ngang được
+// Album: ba dải phim trôi ngược chiều, lặp vô tận, khách vuốt ngang được.
+// Trình duyệt tự chạy chuyển động (Web Animations trên transform) nên vẫn mượt khi trang đang bận việc khác.
 const pics = [6360, 6981, 6432, 5557, 6305, 6533, 6004, 6322, 6638, 6470, 7050, 6205, 6440, 6092, 6113];
 const thumb = (p, i) => `<div class="shot"><img src="img/${p}-s.webp" alt="Ảnh cưới Vũ Khánh và Thu Phương, ảnh ${i + 1}" loading="lazy"></div>`;
-const film = b => `<div class="film">${b.join('')}</div>`;
+const film = b => `<div class="film"><div class="set">${b.join('')}</div></div>`;
 const rows = $$('.row');
 rows.forEach((r, k) => r.innerHTML = film(pics.slice(k * 5, k * 5 + 5).map((p, i) => thumb(p, k * 5 + i))));
-rows.forEach(r => ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(t => r.addEventListener(t, e => { if (t !== 'wheel' || Math.abs(e.deltaX) > Math.abs(e.deltaY)) r._mine = performance.now() + 7000; }, { passive: true })));
+const TROI = .056; // tốc độ trôi, px mỗi mili giây
+const chayPhim = (w, i) => {
+  const d = i % 2 ? -1 : 1, tape = w.firstChild, set = tape.firstChild; // d = 1: trôi sang trái
+  let a = null, T = 0, rong = 0, hien = false, cam = null, tay = false, v = 0, da = 0, cho = 0;
+  w.classList.add('chay');
+  const state = () => { if (hien && !tay && !da) a.play(); else a.pause(); };
+  const dung = () => { // đủ bản sao để dải luôn dài hơn màn hình ít nhất một vòng
+    if (w.offsetWidth === rong) return; // điện thoại ẩn hiện thanh địa chỉ chỉ đổi chiều cao
+    rong = w.offsetWidth; const n = Math.ceil(rong / set.offsetWidth) + 1, at = a ? a.currentTime / T : 1;
+    while (tape.children.length > n) tape.lastChild.remove();
+    while (tape.children.length < n) { const c = set.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('img').forEach(m => m.alt = ''); tape.append(c); }
+    a?.cancel(); T = set.offsetWidth / TROI;
+    a = tape.animate([{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${-100 / n}%,0,0)` }], { duration: T, iterations: Infinity, direction: d < 0 ? 'reverse' : 'normal' });
+    a.currentTime = at * T; state();
+  };
+  const day = dx => { a.currentTime = ((a.currentTime - d * dx / TROI) % T + T) % T + T; }; // dời dải đi dx px
+  const tha = () => { // buông tay: lướt theo đà rồi về lại tốc độ trôi
+    let t0 = performance.now(); const deu = -d * TROI; cancelAnimationFrame(da);
+    const f = now => {
+      const dt = Math.min(50, Math.max(0, now - t0)); t0 = now; v += (deu - v) * (1 - Math.exp(-dt / 320)); day(v * dt);
+      if (Math.abs(v - deu) < .006 || !hien) { da = 0; state(); } else da = requestAnimationFrame(f);
+    };
+    da = requestAnimationFrame(f);
+  };
+  const giu = () => { tay = true; cancelAnimationFrame(da); da = 0; a.pause(); };
+  w.addEventListener('pointerdown', e => { if (e.isPrimary && !e.button) cam = { x: e.clientX, y: e.clientY, x0: e.clientX, t: performance.now() }; });
+  w.addEventListener('pointermove', e => {
+    if (!cam || !e.isPrimary) return; const now = performance.now();
+    if (!tay) { // chỉ giữ phim khi vuốt ngang, vuốt dọc thì phim vẫn chạy
+      const x = Math.abs(e.clientX - cam.x0); if (x < 6 || x < Math.abs(e.clientY - cam.y)) return;
+      clearTimeout(cho); giu(); v = 0; w.setPointerCapture(e.pointerId); cam.x = e.clientX; cam.t = now; return;
+    }
+    const dx = e.clientX - cam.x, dt = Math.max(1, now - cam.t); v = clamp(v * .6 + dx / dt * .4, -1.8, 1.8); day(dx); cam.x = e.clientX; cam.t = now;
+  });
+  const buong = e => { if (!cam || !e.isPrimary) return; const nghi = performance.now() - cam.t > 90; cam = null; if (tay) { tay = false; if (nghi) v = 0; tha(); } };
+  ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, buong));
+  w.addEventListener('wheel', e => { // bàn di chuột vuốt ngang
+    if (e.ctrlKey || cam || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault(); giu(); day(-e.deltaX); clearTimeout(cho); cho = setTimeout(() => { tay = false; v = 0; tha(); }, 140);
+  }, { passive: false });
+  dung(); addEventListener('resize', dung);
+  new IntersectionObserver(es => { hien = es[es.length - 1].isIntersecting; state(); }).observe(w);
+};
+if (!calm) rows.forEach(chayPhim); // máy bật giảm chuyển động thì giữ dải đứng yên, vuốt ngang như thường
+{ // tải sẵn ảnh trước khi khách tới album, để ảnh không hiện trễ lúc phim đang trôi
+  const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); $$('.row img').forEach(m => m.loading = 'eager'); } }, { rootMargin: '200% 0px' });
+  o.observe($('#album'));
+}
 // Chồng polaroid: tấm trên cùng trượt ra rồi luồn xuống dưới
 const deck = $$('.pol'); let busy = false;
 let resting = 0; // khách vừa chạm thì tạm thôi tự lật
@@ -755,22 +805,6 @@ const once = (el, fn, threshold = .35) => { const o = new IntersectionObserver(e
 if (!calm) {
   let timer2 = 0; // polaroid tự lật
   inView($('#stack'), on => { clearInterval(timer2); if (on) timer2 = setInterval(() => { if (!document.hidden && performance.now() > resting) flip(); }, 3400); });
-  let film1 = 0; // ba dải phim tự trôi ngược chiều, tới đầu dải thì quay lại
-  rows.forEach((w, i) => { w._d = i % 2 ? -1 : 1; w._x = null; });
-  const roll = now => {
-    const dt = Math.min(.05, (now - roll.t) / 1000); roll.t = now;
-    rows.forEach((w, i) => {
-      const max = w.scrollWidth - w.clientWidth; if (max <= 0) return;
-      if (w._mine > now) { w._x = null; return; }
-      const b = w.getBoundingClientRect(), hien = (Math.min(b.bottom, innerHeight) - Math.max(b.top, 0)) / Math.min(b.height, innerHeight);
-      if (hien > .8 && !w._go) w._go = now + 1200; // dải hiện trọn, đứng yên một chút rồi mới chạy, để ảnh đầu dải không trôi mất
-      if (w._x === null) w._x = i % 2 && !w._seen ? max : w.scrollLeft; w._seen = true;
-      w._x += (w._go < now && hien > 0 ? w._d * 56 * dt : 0); if (w._x >= max) { w._x = max; w._d = -1; } else if (w._x <= 0) { w._x = 0; w._d = 1; }
-      w.scrollLeft = w._x;
-    });
-    film1 = requestAnimationFrame(roll);
-  };
-  inView($('#album'), on => { cancelAnimationFrame(film1); if (on) { roll.t = performance.now(); film1 = requestAnimationFrame(roll); } }, .05);
   const n = $('.big .date b'), dich = +n.textContent; n.style.minWidth = n.offsetWidth + 'px'; n.textContent = 1;
   once($('.big .date'), () => { // số ngày lễ chính chạy từ 1 lên
     const t0 = performance.now();
