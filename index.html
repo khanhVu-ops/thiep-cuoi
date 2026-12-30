@@ -499,7 +499,7 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--red)}input[ty
         <div class="chon"><label class="opt"><input type="radio" name="ben" id="ben1" value="Nhà trai" checked><span>Chú rể Khánh</span></label><label class="opt"><input type="radio" name="ben" id="ben0" value="Nhà gái"><span>Cô dâu Phương</span></label></div></fieldset>
       <div class="hang" id="songuoi"><p id="lso">Bạn đi mấy người?<small>Tính cả bạn</small></p>
         <div class="chon dem" role="group" aria-labelledby="lso"><button type="button" id="bot" aria-label="Bớt một người">−</button><output id="so" aria-live="polite"></output><button type="button" id="them" aria-label="Thêm một người">+</button></div></div>
-      <fieldset class="hang" id="dixe" aria-labelledby="l-dixe"><p id="l-dixe">Bạn đến bằng cách nào?</p>
+      <fieldset class="hang" id="dixe" aria-labelledby="l-dixe"><p id="l-dixe">Bạn đến bằng cách nào?<small id="xedon"></small></p>
         <div class="chon"><label class="opt"><input type="radio" name="xe" id="xe0" value="Tự đi" required><span>Mình tự đi</span></label><label class="opt"><input type="radio" name="xe" id="xe1" value="Xe đoàn"><span>Xe theo đoàn</span></label></div></fieldset>
       <fieldset class="hang" id="olai" aria-labelledby="l-olai"><p id="l-olai">Bạn ở lại dự lễ cưới Chủ&nbsp;nhật&nbsp;chứ?<small>Để xếp chỗ nghỉ qua đêm</small></p>
         <div class="chon"><label class="opt"><input type="radio" name="olai" id="olai1" value="Ở lại" required><span>Mình ở lại</span></label><label class="opt"><input type="radio" name="olai" id="olai0" value="Về trong ngày"><span>Về trong ngày</span></label></div></fieldset>
@@ -551,6 +551,7 @@ const CAUHINH = {
   baiHat: 'hSxQln8dIQQ', // mã video YouTube cho phần "Bài hát cho ngày vui". Để trống '' thì ẩn cả phần này.
   batDauTu: 52, // bài hát phát từ giây thứ mấy
   tenBaiHat: 'Váy Cưới, ERIK x Kai Đinh',
+  xeDon: 'Xe đoàn đón lúc 13 giờ, thứ Bảy 16.01', // hiện dưới câu hỏi đi lại và trong lời cảm ơn khách đi xe đoàn. Để trống '' thì ẩn.
   mungCuoi: { // tấm "Mừng cưới" ở cuối thiệp. Đổi tài khoản thì phải đổi cả ảnh QR. Để null thì ẩn nút.
     nhaTrai: { ten: 'VU VAN KHANH', nganHang: 'VPBank', so: '348056204', qr: 'img/qr-khanh.png' },
     nhaGai: { ten: 'LE THU PHUONG', nganHang: 'MB Bank', so: '0327474203', qr: 'img/qr-phuong.png' },
@@ -907,7 +908,7 @@ $('#goi').onclick = e => { // chạm gợi ý thì điền vào, chạm thêm th
   c.value = (c.value.trim() ? c.value.trim() + ' ' : '') + g; if (c.value.length > 500) c.value = c.value.slice(0, 500);
 };
 $('#lai').onclick = () => { stopped = true; $('#xong').hidden = true; form.hidden = $('#lead').hidden = $('.letter h2').hidden = false; $('#chuc').focus({ preventScroll: true }); $('#rsvp').scrollIntoView({ behavior: calm ? 'instant' : 'smooth' }); };
-dem(1); seats();
+$('#xedon').textContent = CAUHINH.xeDon.replace(/(\d) giờ/, '$1\u00a0giờ'); dem(1); seats();
 // Lời chúc của mọi người: chỉ những dòng được tích "Hiện trên thiệp" trong Sheet mới tới đây
 // và bay lên trên ảnh cuối thiệp. Chạm vào một lời thì xem đủ cả lời.
 let loi = [], luot = 0, uuTien = null;
@@ -961,7 +962,7 @@ form.onsubmit = async e => {
     const q = await (await fetch(api, { method: 'POST', body: JSON.stringify(r) })).json();
     if (!q.ok) throw 0;
     const L = LOI[dang];
-    cheer(); say.textContent = ''; $('#xong .cam').textContent = L.cam; $('#xong .loi').textContent = L.loi(r.ten, r.chuc);
+    cheer(); say.textContent = ''; $('#xong .cam').textContent = L.cam; $('#xong .loi').textContent = L.loi(r.ten, r.chuc) + (r.xe === 'Xe đoàn' && CAUHINH.xeDon ? ` ${CAUHINH.xeDon}, bạn nhớ giờ nhé.` : '');
     form.hidden = $('#lead').hidden = $('.letter h2').hidden = true; $('#xong').hidden = false; if (!calm) $('#xong').classList.add('doi');
     if (q.hien) { loi.unshift(uuTien = { ten: r.ten, chuc: r.chuc }); veLoi(); }
     $('#chuc').value = ''; $('#rsvp').scrollIntoView({ behavior: calm ? 'instant' : 'smooth' }); $('#xong').focus({ preventScroll: true });
