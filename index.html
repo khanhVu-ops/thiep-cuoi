@@ -288,7 +288,7 @@ label.t{display:block;text-align:center;font-size:15px;color:var(--soft)}
 #lchuc{display:block;text-align:center;font:500 21px/1.35 var(--serif);color:var(--red);margin-bottom:14px}
 /* các câu trả lời ngắn: mỗi câu một hàng, câu hỏi bên trái, chỗ chọn bên phải; điện thoại thì xếp trên dưới */
 .hang{display:grid;grid-template-columns:1fr minmax(0,300px);align-items:center;gap:10px 24px;padding:16px 0}.hang+.hang{border-top:1px solid #eadcdc}.cac{margin:-10px 0}
-.hang p{font-weight:500;font-size:16px;line-height:1.4;text-wrap:balance}.hang small,#rieng small{display:block;font-weight:400;font-size:14px;line-height:1.45;color:var(--soft)}
+.hang p{font-weight:500;font-size:16px;line-height:1.4;text-wrap:balance}.hang small{display:block;font-weight:400;font-size:14px;line-height:1.45;color:var(--soft)}
 .chon{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:99px;background:#f7efec}
 @media(max-width:600px){.hang{grid-template-columns:minmax(0,1fr);padding:12px 0}.hang+.hang{border:0}.hang p{text-align:center}}
 input[type=text],textarea{width:100%;color:var(--ink);background:none;border:0;transition:border-color .3s,box-shadow .3s}
@@ -317,7 +317,6 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--red)}input[ty
 .goi button:active{background:#f3dcdf}
 .doi{animation:hien .7s var(--out)}@keyframes hien{from{opacity:0;transform:translateY(12px)}}
 #gui{justify-self:center;min-width:min(100%,260px);min-height:54px;font-size:17px}
-#rieng{display:flex;align-items:flex-start;justify-content:center;gap:12px;width:fit-content;margin:20px auto 0;font-size:15px;line-height:1.45;cursor:pointer}#rieng input{width:20px;height:20px;margin:0;accent-color:var(--red);flex:none}
 #bay{grid-area:1/1;position:relative;z-index:3;overflow:hidden;pointer-events:none;-webkit-mask-image:var(--mo);mask-image:var(--mo)}
 .loi1{position:absolute;top:0;width:max-content;max-width:min(76vw,310px);cursor:pointer;pointer-events:auto;will-change:transform}
 .loi1.ben-l{left:14px}.loi1.ben-r{right:14px}
@@ -511,8 +510,7 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--red)}input[ty
       <fieldset class="hang" id="olai" aria-labelledby="l-olai"><p id="l-olai">Bạn ở lại dự lễ cưới Chủ&nbsp;nhật&nbsp;chứ?<small>Để xếp chỗ nghỉ qua đêm</small></p>
         <div class="chon"><label class="opt"><input type="radio" name="olai" id="olai1" value="Ở lại" required><span>Mình ở lại</span></label><label class="opt"><input type="radio" name="olai" id="olai0" value="Về trong ngày"><span>Về trong ngày</span></label></div></fieldset>
     </div>
-    <div class="nhan"><label class="t2" for="chuc" id="lchuc"></label><textarea id="chuc" maxlength="500"></textarea><div class="goi" id="goi" role="group" aria-label="Gợi ý lời chúc"></div>
-      <label id="rieng"><input type="checkbox" id="chung" checked><span>Cho lời chúc bay lên ở cuối thiệp<small>Không kèm tên bạn. Bỏ chọn nếu chỉ muốn cô dâu chú rể đọc.</small></span></label></div>
+    <div class="nhan"><label class="t2" for="chuc" id="lchuc"></label><textarea id="chuc" maxlength="500"></textarea><div class="goi" id="goi" role="group" aria-label="Gợi ý lời chúc"></div></div>
     <button class="btn full" id="gui"></button>
     <p id="say" role="status"></p>
     <p id="out" hidden></p>
@@ -1027,7 +1025,7 @@ form.addEventListener('change', seats);
 const cheer = () => { const b = $('#gui').getBoundingClientRect(); burst(b.left + b.width / 2, b.top, 44); };
 form.onsubmit = async e => {
   e.preventDefault();
-  const co = dang === 'den', r = { ten: $('#ten').value.trim(), den: khongForm ? 'Chỉ gửi lời chúc' : val('den'), ben: val('ben'), so: co ? String(so) : '0', xe: co ? val('xe') : '', oLai: co ? val('olai') : '', chuc: $('#chuc').value.trim(), hien: $('#chung').checked };
+  const co = dang === 'den', r = { ten: $('#ten').value.trim(), den: khongForm ? 'Chỉ gửi lời chúc' : val('den'), ben: val('ben'), so: co ? String(so) : '0', xe: co ? val('xe') : '', oLai: co ? val('olai') : '', chuc: $('#chuc').value.trim(), hien: true };
   if (!r.ten) { say.textContent = 'Bạn cho chúng mình biết tên với nhé.'; $('#ten').focus(); return; }
   if (khongForm && !r.chuc) { say.textContent = 'Bạn viết đôi lời rồi gửi giúp chúng mình nhé.'; $('#chuc').focus(); return; }
   if (!api) {
