@@ -318,11 +318,10 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--red)}input[ty
 .loi1>span{display:block;padding:9px 18px 11px;border-radius:26px;background:#2a1a14a6;color:#fff;border:1px solid #ffffff4d;box-shadow:0 10px 26px -14px #000c;overflow-wrap:anywhere;animation:dua 3.6s ease-in-out infinite alternate}
 .loi1.ben-l>span{transform-origin:0 100%}.loi1.ben-r>span{transform-origin:100% 100%}
 .loi1 q{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;quotes:none;font:500 15.500px/1.45 var(--serif)}
-.loi1 b,#doc b{display:block;margin-top:3px;font:600 13px/1.4 "Be Vietnam Pro",sans-serif;color:var(--red)}.loi1 b::before,#doc b::before{content:"";display:inline-block;width:11px;height:10px;margin-right:6px;background:currentColor;clip-path:path("M5.500 10C2 7.200 0 5.600 0 3.200 0 1.300 1.300 0 3 0c1 0 2 .5 2.500 1.400C6 .5 7 0 8 0c1.700 0 3 1.300 3 3.200 0 2.400-2 4-5.500 6.800z")}
 @keyframes dua{from{transform:translateX(-5px) rotate(-.8deg)}to{transform:translateX(5px) rotate(.8deg)}}
 @media(min-width:860px){.loi1{max-width:min(25vw,340px)}.loi1.ben-l{left:3vw}.loi1.ben-r{right:3vw}.loi1 q{font-size:18px}}
 #doc{margin:auto;border:0;width:min(88vw,460px);max-height:80svh;padding:32px 28px;border-radius:24px;background:#fffaf5;color:var(--ink);text-align:center;overflow:auto;overflow-wrap:anywhere;cursor:pointer}#doc::backdrop{background:#0a0f07b3}
-#doc p{font:500 19px/1.6 var(--serif);white-space:pre-line}#doc b{margin-top:14px;font-size:15px}.loi1 b{color:#ffc2c9;font-weight:500}
+#doc p{font:500 19px/1.6 var(--serif);white-space:pre-line}
 /* tấm mừng cưới: điện thoại trượt lên từ đáy, máy tính nằm giữa */
 #mung{margin:auto auto 0;border:0;padding:0;width:min(100%,440px);max-width:none;max-height:94svh;border-radius:26px 26px 0 0;background:#fffaf5;color:var(--ink);text-align:center;overflow:auto;overscroll-behavior:contain}
 #mung::backdrop{background:#0a0f07b3}#mung[open]{animation:len .6s var(--out)}#mung[open]::backdrop{animation:hienmo .4s}
@@ -507,7 +506,7 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--red)}input[ty
         <div class="chon"><label class="opt"><input type="radio" name="olai" id="olai1" value="Ở lại" required><span>Mình ở lại</span></label><label class="opt"><input type="radio" name="olai" id="olai0" value="Về trong ngày"><span>Về trong ngày</span></label></div></fieldset>
     </div>
     <div class="nhan"><label class="t2" for="chuc" id="lchuc"></label><textarea id="chuc" maxlength="500"></textarea><div class="goi" id="goi" role="group" aria-label="Gợi ý lời chúc"></div>
-      <label id="rieng"><input type="checkbox" id="kin"><span>Chỉ gửi riêng cho cô dâu chú rể<small>Không chọn thì lời chúc sẽ bay lên ở cuối thiệp cùng tên của bạn.</small></span></label></div>
+      <label id="rieng"><input type="checkbox" id="kin"><span>Chỉ gửi riêng cho cô dâu chú rể<small>Không chọn thì lời chúc sẽ bay lên ở cuối thiệp, không kèm tên bạn.</small></span></label></div>
     <button class="btn full" id="gui"></button>
     <p id="say" role="status"></p>
     <p id="out" hidden></p>
@@ -528,7 +527,7 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--red)}input[ty
 </section>
 </main>
 
-<dialog id="doc" aria-label="Lời chúc"><p></p><b></b></dialog>
+<dialog id="doc" aria-label="Lời chúc"><p></p></dialog>
 <dialog id="mung" aria-labelledby="tenmung"><div class="tam"><img class="hoa" src="img/flowers.webp" alt=""><img class="hoa" src="img/flowers.webp" alt="">
   <button type="button" id="dong" aria-label="Đóng">×</button>
   <h2 id="tenmung">Mừng cưới</h2>
@@ -944,10 +943,10 @@ $('#goi').onclick = e => { // chạm gợi ý thì điền vào, chạm thêm th
 $('#lai').onclick = () => { stopped = true; $('#xong').hidden = true; form.hidden = $('#lead').hidden = $('.letter h2').hidden = false; $('#chuc').focus({ preventScroll: true }); $('#rsvp').scrollIntoView({ behavior: calm ? 'instant' : 'smooth' }); };
 $('#xedon').textContent = CAUHINH.xeDon.replace(/(\d) giờ/, '$1\u00a0giờ'); dem(1); seats();
 // Lời chúc của mọi người: chỉ những dòng được tích "Hiện trên thiệp" trong Sheet mới tới đây
-// và bay lên trên ảnh cuối thiệp. Chạm vào một lời thì xem đủ cả lời.
+// và bay lên trên ảnh cuối thiệp, không kèm tên người gửi. Chạm vào một lời thì xem đủ cả lời.
 let loi = [], luot = 0, uuTien = null;
 const bay = $('#bay'), dangBay = new Set(), hang = { l: 0, r: 0 };
-const veLoi = () => $('#dsloi').replaceChildren(...loi.map(o => Object.assign(document.createElement('li'), { textContent: `${o.ten}: ${o.chuc}` })));
+const veLoi = () => $('#dsloi').replaceChildren(...loi.map(o => Object.assign(document.createElement('li'), { textContent: o.chuc })));
 const tam = () => { // chỗ lời chúc bắt đầu bay, và khoảng hai khuôn mặt để lời chúc mờ đi khi ngang qua
   const W = bay.clientWidth, H = bay.clientHeight, rong = W >= 860, t = $('#end .txt'), day = t.offsetTop + $('#end h2').offsetTop - 6;
   const cao = Math.max(H, W * 1.5), le = (H - cao) * .32, m1 = le + cao * .225, m2 = le + cao * .375;
@@ -956,9 +955,9 @@ const tam = () => { // chỗ lời chúc bắt đầu bay, và khoảng hai khu�
   return { rong, day, m2 };
 };
 const tha = (ben, o, { day, rong, m2 }) => {
-  const d = document.createElement('div'), c = document.createElement('span'), q = document.createElement('q'), b = document.createElement('b');
-  d.className = 'loi1 ben-' + ben; q.textContent = o.chuc; b.textContent = o.ten; c.append(q, b); d.append(c); bay.append(d); dangBay.add(o);
-  d.onclick = () => { $('#doc p').textContent = o.chuc; $('#doc b').textContent = o.ten; $('#doc').showModal(); };
+  const d = document.createElement('div'), c = document.createElement('span'), q = document.createElement('q');
+  d.className = 'loi1 ben-' + ben; q.textContent = o.chuc; c.append(q); d.append(c); bay.append(d); dangBay.add(o);
+  d.onclick = () => { $('#doc p').textContent = o.chuc; $('#doc').showModal(); };
   const cao = d.offsetHeight, v = rong ? 48 : 34;
   if (calm) { d.style.top = `${rong ? 90 : ben === 'l' ? 46 : m2 + 40}px`; return; }
   d.animate([{ transform: `translateY(${day}px)` }, { transform: `translateY(${-cao}px)` }], { duration: (day + cao) / v * 1000 }).onfinish = () => { d.remove(); dangBay.delete(o); };
@@ -998,7 +997,7 @@ form.onsubmit = async e => {
     const L = LOI[dang];
     cheer(); say.textContent = ''; $('#xong .cam').textContent = L.cam; $('#xong .loi').textContent = L.loi(r.ten, r.chuc) + (r.xe === 'Xe đoàn' && CAUHINH.xeDon ? ` ${CAUHINH.xeDon}, bạn nhớ giờ nhé.` : '');
     form.hidden = $('#lead').hidden = $('.letter h2').hidden = true; $('#xong').hidden = false; if (!calm) $('#xong').classList.add('doi');
-    if (q.hien) { loi.unshift(uuTien = { ten: r.ten, chuc: r.chuc }); veLoi(); }
+    if (q.hien) { loi.unshift(uuTien = { chuc: r.chuc }); veLoi(); }
     $('#chuc').value = ''; $('#rsvp').scrollIntoView({ behavior: calm ? 'instant' : 'smooth' }); $('#xong').focus({ preventScroll: true });
     try { localStorage.setItem('thiep-da-xac-nhan', '1'); } catch {}
     let y = 0; setTimeout(() => y = scrollY, 1500); setTimeout(() => { if (!$('#xong').hidden && Math.abs(scrollY - y) < 40) $('#end').scrollIntoView({ behavior: calm ? 'instant' : 'smooth' }); }, 6000); // gửi xong thì đưa khách tới lời kết, nơi lời chúc vừa gửi bay lên
