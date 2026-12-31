@@ -571,6 +571,9 @@ if (guest) { $('#guest').textContent = $('#guest2').textContent = $('#ten').valu
 
 // Bản mời của nhà gái: mở bằng nha-gai.html (hoặc thêm ?nha=gai). Giống hệt bản nhà trai, chỉ khác bữa cơm tại nhà gái (tiecNhaGai) và form chọn sẵn cô dâu
 const nhaGai = new URLSearchParams(location.search).get('nha') === 'gai', DOI = 'Vũ Khánh & Thu Phương';
+// Bản không có form (moi.html, nha-gai-moi.html): bỏ phần xác nhận, nút nhắc và nút viết lời chúc
+const khongForm = new URLSearchParams(location.search).get('form') === 'khong';
+if (khongForm) ['#rsvp', '#nhac', '#viet'].forEach(s => $(s).hidden = true);
 if (nhaGai) {
   const co = $('#ben0'); co.defaultChecked = co.checked = true; $('#ben1').defaultChecked = false;
   $('#ben1').closest('label').before(co.closest('label'));
@@ -835,7 +838,7 @@ const cruise = () => {
     if (now < still || busyNow()) { driving = false; v = 0; return void requestAnimationFrame(go); }
     if (!driving) { driving = true; spot = scrollY; }
     else if (Math.abs(scrollY - spot) > 4) { steer(); return void requestAnimationFrame(go); } // khách vừa kéo
-    const h = innerHeight, end = $('#rsvp').offsetTop + 30, g = grow.getBoundingClientRect(), r = road.getBoundingClientRect(); // chậm lại ở phần ngày giờ, địa điểm
+    const h = innerHeight, end = khongForm ? $('#end').offsetTop + 1 : $('#rsvp').offsetTop + 30, g = grow.getBoundingClientRect(), r = road.getBoundingClientRect(); // chậm lại ở phần ngày giờ, địa điểm
     if (spot >= end - 1) { stopped = true; return; }
     const al = $('#album').getBoundingClientRect(); // phần ngày giờ và album trôi chậm hơn để kịp xem
     const want = Math.min(h * (g.top < 0 && g.bottom > h ? .24 : (r.top < h * .6 && r.bottom > h * .5) || (al.top < h * .6 && al.bottom > h * .4) ? .085 : .115), (end - spot) * 1.2 + 6);
