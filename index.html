@@ -152,7 +152,7 @@ section{padding:clamp(80px,10vw,140px) max(5vw,20px);position:relative}
 /* ---- Tấm thiệp mở hai cánh, lộ ảnh rồi mở rộng, theo tay cuộn ---- */
 #grow{--c:var(--red);--p:0;--j:0;padding:0;height:290svh;background:var(--red)}
 #grow .pin{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(120% 70% at 50% 58%,#b81a37,var(--red) 55%,#7d0a1e)}
-#grow .leaf{opacity:.3;filter:brightness(.25)}
+#grow .leaf{opacity:.3;filter:brightness(.25)}#grow .two{cursor:pointer;-webkit-tap-highlight-color:#0000}
 #grow .two{--r:calc((1 - var(--p))*50vw);position:absolute;inset:0;transform-origin:50% 62%;transform:scale(calc(.62 + var(--p)*.38));perspective:2200px;perspective-origin:50% 45%}
 #grow .ha{position:absolute;inset:0;overflow:hidden;border-radius:var(--r) var(--r) 0 0}
 #grow .ha img{width:100%;height:100%;object-fit:cover;object-position:47% 34%;transform:scale(calc(1.14 - var(--j)*.14))}
@@ -826,6 +826,8 @@ let spot = 0, still = 0, hands = 0, lastHand = -1e9, fromY = 0, driving = false,
 const park = ms => { if (performance.now() > still) fromY = driving ? spot : scrollY; still = Math.max(still, performance.now() + ms); driving = false; };
 const steer = () => { const t = performance.now(); park(9000); if (t - lastHand > 1500 && ++hands > 2) stopped = true; lastHand = t; back(); };
 addEventListener('pointerdown', () => park(6000), { passive: true });
+let cham = false; // ngón tay còn trên màn hình thì không tự cuộn
+for (const t of ['touchstart', 'touchend', 'touchcancel']) addEventListener(t, e => { cham = e.touches.length > 0; }, { passive: true });
 addEventListener('touchmove', steer, { passive: true });
 addEventListener('wheel', steer, { passive: true });
 addEventListener('keydown', e => /^(Arrow|Page|Home|End| )/.test(e.key) ? steer() : park(9000));
@@ -837,13 +839,13 @@ const busyNow = () => {
 };
 const cruise = () => {
   if (stopped) return;
-  let v = 0, t0 = performance.now();
+  let v = 0, t0 = performance.now(), truoc = scrollY;
   const go = now => {
     if (stopped) return;
-    const dt = Math.min(.05, (now - t0) / 1000); t0 = now;
-    if (now < still || busyNow()) { driving = false; v = 0; return void requestAnimationFrame(go); }
+    const dt = Math.min(.05, (now - t0) / 1000), lui = scrollY < truoc - 2; t0 = now; truoc = scrollY;
+    if (now < still || cham || busyNow()) { driving = false; v = 0; return void requestAnimationFrame(go); }
     if (!driving) { driving = true; spot = scrollY; }
-    else if (Math.abs(scrollY - spot) > 4) { steer(); return void requestAnimationFrame(go); } // khách vừa kéo
+    else if (lui || Math.abs(scrollY - spot) > (cam ? 120 : 24)) { cam ? park(1200) : steer(); return void requestAnimationFrame(go); } // khách kéo thanh cuộn hoặc về đầu trang. Safari trên iPhone báo vị trí trễ vài px (chỉ trễ, không lùi), không được coi là khách kéo
     const h = innerHeight, end = $('#rsvp').offsetTop + 30, g = grow.getBoundingClientRect(), r = road.getBoundingClientRect(); // chậm lại ở phần ngày giờ, địa điểm
     if (spot >= end - 1) { stopped = true; return; }
     const al = $('#album').getBoundingClientRect(); // phần ngày giờ và album trôi chậm hơn để kịp xem
@@ -853,6 +855,28 @@ const cruise = () => {
   };
   requestAnimationFrame(go);
 };
+
+// Cánh cửa "Từ hôm nay": chạm hoặc vuốt ngang cũng mở, không chỉ vuốt dọc
+const cam = matchMedia('(pointer:coarse)').matches; let moCua = 0;
+const mo = () => {
+  const g = grow.getBoundingClientRect(), y0 = scrollY, dich = y0 + g.top + (g.height - innerHeight) * .95, lan = ++moCua;
+  if (calm || dich - y0 < innerHeight * .12) return;
+  const t0 = performance.now(), dai = 1200 + 1800 * Math.min(1, (dich - y0) / (g.height - innerHeight));
+  park(dai + 1800);
+  const f = now => {
+    if (lan !== moCua) return; // khách tự vuốt thì nhường
+    const t = clamp((now - t0) / dai); scrollTo({ top: y0 + (dich - y0) * t * t * (3 - 2 * t), behavior: 'instant' });
+    if (t < 1) requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+};
+for (const t of ['touchmove', 'wheel', 'keydown']) addEventListener(t, () => { moCua++; }, { passive: true });
+{
+  const cua = $('#grow .two'); let x = 0, y = 0;
+  cua.onclick = mo;
+  cua.addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+  cua.addEventListener('touchend', e => { const c = e.changedTouches[0], dx = Math.abs(c.clientX - x); if (dx > 40 && dx > Math.abs(c.clientY - y) * 1.5) mo(); }, { passive: true });
+}
 
 // Nút nhắc xác nhận
 const sent = () => { try { return !!localStorage.getItem('thiep-da-xac-nhan'); } catch { return false; } };
