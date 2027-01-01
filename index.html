@@ -898,8 +898,8 @@ if (CAUHINH.baiHat) {
 // Thả tim ở lời kết
 $('#tim').onclick = e => { const b = e.currentTarget.getBoundingClientRect(); burst(b.left + b.width / 2, b.top, 40); };
 
-// Mừng cưới: bản nhà trai hiện mã của chú rể, bản nhà gái hiện mã của cô dâu
-const mung = CAUHINH.mungCuoi && CAUHINH.mungCuoi[nhaGai ? 'nhaGai' : 'nhaTrai'], tam2 = $('#mung'), qr = $('#qr'), meo = $('.meo');
+// Mừng cưới: bản nhà trai hiện mã của chú rể, bản nhà gái hiện mã của cô dâu. Link có &mung=khong thì ẩn nút này
+const mung = new URLSearchParams(location.search).get('mung') !== 'khong' && CAUHINH.mungCuoi && CAUHINH.mungCuoi[nhaGai ? 'nhaGai' : 'nhaTrai'], tam2 = $('#mung'), qr = $('#qr'), meo = $('.meo');
 if (!mung) $('#qua').hidden = true;
 else {
   const MEO = 'Đang xem trên điện thoại thì lưu mã QR, rồi mở ứng dụng ngân hàng và chọn quét từ ảnh.';
